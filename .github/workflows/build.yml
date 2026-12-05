@@ -1,6 +1,7 @@
 name: Build & Validate
 
-# Avvio: push su main, tag vX.Y.Z, oppure manuale (workflow_dispatch).
+# Avvio: push su main, tag vX.Y.Z, release pubblicata dalla pagina Releases di GitHub
+# (che crea il tag vX.Y.Z), oppure manuale (workflow_dispatch).
 # Build su Windows, macOS (universale arm64 + x86_64) e Linux + test DSP + pluginval
 # (+ auval su macOS). Con un tag vX.Y.Z verifica che il tag corrisponda al file VERSION
 # e pubblica una GitHub Release con gli zip (plugin + LICENSE, NOTICE, SOURCE, LEGGIMI).
@@ -8,6 +9,8 @@ on:
   push:
     branches: ["main"]
     tags: ["v*.*.*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 concurrency:
@@ -142,5 +145,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          PRE=""; [[ "$TAG" == v0.* ]] && PRE="--prerelease"
-          gh release create "$TAG" dist/*.zip --title "Spectra by SinnerboyGG $TAG" --generate-notes $PRE
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Release gia' creata dalla pagina Releases: allega (o sostituisce) gli zip.
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            PRE=""; [[ "$TAG" == v0.* ]] && PRE="--prerelease"
+            gh release create "$TAG" dist/*.zip --title "Spectra by SinnerboyGG $TAG" --generate-notes $PRE
+          fi

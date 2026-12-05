@@ -11,6 +11,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) — versioni: 
 - Riga discreta "Open source · AGPLv3 · github.com/SinnerboyGG/Spectra-by-SinnerboyGG" nel riquadro di benvenuto (avvisi legali, sezione 5d).
 - Zip di release con `LICENSE.txt`, `NOTICE.txt`, `SOURCE.txt` (link al sorgente esatto della build) e `LEGGIMI-README.txt` con le istruzioni d'installazione; README in italiano e inglese.
 
+### Fixed
+- macOS (Apple Silicon): disattivata la contrazione FMA del compilatore (`-ffp-contract=off` con GCC/Clang). Bypass, Mix 0 e bande neutre tornano identici bit per bit al segnale dry.
+
 ### Changed
 - CI: avvio solo su push di `main`, tag `vX.Y.Z` e manuale; verifica che i binari macOS siano universali (arm64 + x86_64).
 - **Riquadro di benvenuto** all'apertura dell'editor: overlay interno nello stile della UI (vetro, logo, colori), non una finestra separata ne' modale (compatibile con tutte le DAW e con pluginval). Spiega in breve cio' che e' peculiare di Spectra: analisi dei conflitti via sidechain, PRE / POST, dinamica dal sidechain. Si chiude con **Inizia** o la X (il click sullo sfondo non lo chiude).

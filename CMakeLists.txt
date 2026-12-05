@@ -15,6 +15,13 @@ endif()
 
 project(Spectra VERSION ${SPECTRA_VERSION} LANGUAGES C CXX)
 
+# Niente contrazione FMA (Clang la attiva di default, e su Apple Silicon l'istruzione FMA
+# c'e' sempre): cambierebbe gli arrotondamenti e romperebbe le garanzie bit-exact
+# (bypass, Mix 0, bande neutre, null test). MSVC non contrae di default.
+if(NOT MSVC)
+    add_compile_options(-ffp-contract=off)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")

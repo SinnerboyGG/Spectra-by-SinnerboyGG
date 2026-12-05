@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) — versioni: 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Added
 - **Open source con licenza GNU AGPLv3** (`LICENSE`) e termini aggiuntivi della sezione 7 in `NOTICE`: attribuzione "Basato su Spectra by SinnerboyGG", versioni modificate marcate come diverse, nessun diritto sul nome/marchio. Intestazione SPDX nei file sorgente.
 - Riga discreta "Open source · AGPLv3 · github.com/SinnerboyGG/Spectra-by-SinnerboyGG" nel riquadro di benvenuto (avvisi legali, sezione 5d).

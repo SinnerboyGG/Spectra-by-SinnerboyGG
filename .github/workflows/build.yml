@@ -1,0 +1,146 @@
+name: Build & Validate
+
+# Avvio: push su main, tag vX.Y.Z, oppure manuale (workflow_dispatch).
+# Build su Windows, macOS (universale arm64 + x86_64) e Linux + test DSP + pluginval
+# (+ auval su macOS). Con un tag vX.Y.Z verifica che il tag corrisponda al file VERSION
+# e pubblica una GitHub Release con gli zip (plugin + LICENSE, NOTICE, SOURCE, LEGGIMI).
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          # macos-15 esplicito: "macos-latest" e' spesso congestionato (job annullati per
+          # mancanza di runner). Apple Silicon; la build resta universale (arm64 + x86_64).
+          - { os: macos-15,       name: macOS }
+          - { os: ubuntu-24.04,   name: Linux }
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          V="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$V" ]]; then
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} non corrisponde a VERSION ($V)"; exit 1
+          fi
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxext-dev libxi-dev libfreetype-dev libfontconfig1-dev xvfb
+
+      - name: Configure
+        shell: bash
+        run: |
+          ARGS="-DCMAKE_BUILD_TYPE=Release"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            ARGS="$ARGS -G Ninja -DCMAKE_OSX_ARCHITECTURES=arm64;x86_64 -DSPECTRA_COPY_AFTER_BUILD=ON"
+          elif [[ "$RUNNER_OS" == "Linux" ]]; then
+            ARGS="$ARGS -G Ninja"
+          fi
+          cmake -S . -B build $ARGS
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      # Test DSP + test d'integrazione del processor in OGNI modalita' (Zero Latency 1x/2x/4x,
+      # Linear Phase): latenza, null test bit-exact, fedelta', cambio di modalita' a runtime.
+      - name: DSP and plugin tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: pluginval (VST3)
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   ZIP=pluginval_Linux.zip;   BIN=./pluginval ;;
+            macOS)   ZIP=pluginval_macOS.zip;   BIN=./pluginval.app/Contents/MacOS/pluginval ;;
+            Windows) ZIP=pluginval_Windows.zip; BIN=./pluginval.exe ;;
+          esac
+          curl -sSL -o pv.zip "https://github.com/Tracktion/pluginval/releases/latest/download/$ZIP"
+          unzip -q pv.zip
+          RUN=""; [[ "$RUNNER_OS" == "Linux" ]] && RUN="xvfb-run -a"
+          $RUN $BIN --strictness-level 10 --validate-in-process --timeout-ms 600000 \
+            --validate "build/Spectra_artefacts/Release/VST3/Spectra.vst3"
+
+      - name: Check universal binary (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          for B in build/Spectra_artefacts/Release/VST3/Spectra.vst3/Contents/MacOS/Spectra \
+                   build/Spectra_artefacts/Release/AU/Spectra.component/Contents/MacOS/Spectra; do
+            A="$(lipo -archs "$B")"; echo "$B: $A"
+            [[ "$A" == *arm64* && "$A" == *x86_64* ]] || { echo "::error::$B non e' universale ($A)"; exit 1; }
+          done
+
+      - name: auval (AU)
+        if: runner.os == 'macOS'
+        run: |
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Spct Snbg
+
+      - name: Package
+        shell: bash
+        run: |
+          NAME="Spectra-${{ steps.ver.outputs.version }}-${{ matrix.name }}"
+          mkdir -p "dist/$NAME"
+          cp -R build/Spectra_artefacts/Release/VST3/Spectra.vst3 "dist/$NAME/"
+          [[ -d build/Spectra_artefacts/Release/AU ]] && cp -R build/Spectra_artefacts/Release/AU/Spectra.component "dist/$NAME/"
+          cp LICENSE "dist/$NAME/LICENSE.txt"
+          cp NOTICE "dist/$NAME/NOTICE.txt"
+          cp CHANGELOG.md "dist/$NAME/"
+          cp "packaging/LEGGIMI-README-${{ matrix.name }}.txt" "dist/$NAME/LEGGIMI-README.txt"
+          REPO="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            echo "Spectra by SinnerboyGG ${{ steps.ver.outputs.version }}"
+            echo "Licenza / License: GNU AGPLv3 (vedi LICENSE.txt e NOTICE.txt)"
+            echo ""
+            echo "Codice sorgente completo / Complete source code:"
+            echo "  $REPO"
+            echo "Sorgente esatto di questa build / Exact source of this build:"
+            echo "  $REPO/tree/$GITHUB_SHA"
+            echo "  $REPO/archive/$GITHUB_SHA.zip"
+          } > "dist/$NAME/SOURCE.txt"
+          cd dist && cmake -E tar cf "$NAME.zip" --format=zip "$NAME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spectra-${{ matrix.name }}
+          path: dist/*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          PRE=""; [[ "$TAG" == v0.* ]] && PRE="--prerelease"
+          gh release create "$TAG" dist/*.zip --title "Spectra by SinnerboyGG $TAG" --generate-notes $PRE

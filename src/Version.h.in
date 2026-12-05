@@ -1,0 +1,15 @@
+// Spectra by SinnerboyGG - Copyright (C) 2026 SinnerboyGG
+// SPDX-License-Identifier: AGPL-3.0-only - vedi LICENSE e NOTICE
+#pragma once
+// Generato da CMake a partire dal file VERSION. Non modificare a mano.
+namespace spectra::version
+{
+    inline constexpr const char* name     = "Spectra";
+    inline constexpr const char* brand    = "by SinnerboyGG";
+    inline constexpr const char* semver   = "@SPECTRA_VERSION@";
+    inline constexpr const char* gitHash  = "@SPECTRA_GIT_HASH@";
+    inline constexpr const char* full     = "@SPECTRA_VERSION@+@SPECTRA_GIT_HASH@";
+    inline constexpr int major = @PROJECT_VERSION_MAJOR@;
+    inline constexpr int minor = @PROJECT_VERSION_MINOR@;
+    inline constexpr int patch = @PROJECT_VERSION_PATCH@;
+}

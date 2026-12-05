@@ -1,0 +1,56 @@
+Spectra by SinnerboyGG
+Copyright (C) 2026 SinnerboyGG
+Codice sorgente / Source code: https://github.com/SinnerboyGG/Spectra-by-SinnerboyGG
+
+Questo programma e' software libero: puoi ridistribuirlo e/o modificarlo secondo i
+termini della GNU Affero General Public License versione 3 (AGPLv3), pubblicata dalla
+Free Software Foundation, con i termini aggiuntivi riportati sotto. Il testo integrale
+della licenza e' nel file LICENSE. Il programma e' distribuito SENZA ALCUNA GARANZIA.
+
+This program is free software: you can redistribute it and/or modify it under the terms
+of the GNU Affero General Public License version 3 (AGPLv3) as published by the Free
+Software Foundation, with the additional terms below. The full license text is in the
+LICENSE file. The program is distributed WITHOUT ANY WARRANTY.
+
+-------------------------------------------------------------------------------
+TERMINI AGGIUNTIVI (AGPLv3, sezione 7) / ADDITIONAL TERMS (AGPLv3, section 7)
+-------------------------------------------------------------------------------
+
+(b) Attribuzione / Attribution
+    Chi distribuisce il programma, in forma originale o modificata (sorgente o binari),
+    deve mantenere in modo ragionevolmente visibile (nella documentazione e, se presenti,
+    negli avvisi legali dell'interfaccia) l'attribuzione:
+        "Basato su Spectra by SinnerboyGG"
+    con il link al repository originale:
+        https://github.com/SinnerboyGG/Spectra-by-SinnerboyGG
+
+    Anyone conveying the program, in original or modified form (source or binaries), must
+    preserve, in a reasonably visible way (in the documentation and, where present, in the
+    Appropriate Legal Notices of the user interface), the attribution
+    "Basato su Spectra by SinnerboyGG" ("Based on Spectra by SinnerboyGG") together with
+    the link to the original repository above.
+
+(c) Versioni modificate / Modified versions
+    Le versioni modificate devono essere marcate in modo ragionevole come diverse
+    dall'originale (ad esempio con un nome diverso e una nota sulle modifiche) e non devono
+    essere presentate come la versione originale.
+
+    Modified versions must be reasonably marked as different from the original version
+    (for example with a different name and a note describing the changes) and must not be
+    misrepresented as the original version.
+
+(e) Nome e marchio / Name and trademark
+    La licenza non concede alcun diritto di usare il nome o il marchio
+    "Spectra by SinnerboyGG" (ne' il nome "SinnerboyGG") per versioni modificate, se non
+    per l'attribuzione richiesta al punto (b).
+
+    This license grants no right to use the name or trademark "Spectra by SinnerboyGG"
+    (nor the name "SinnerboyGG") for modified versions, except for the attribution required
+    by item (b).
+
+-------------------------------------------------------------------------------
+Componenti di terze parti / Third-party components
+-------------------------------------------------------------------------------
+- JUCE (https://juce.com), usato secondo la licenza AGPLv3 / used under the AGPLv3.
+- Steinberg VST3 SDK (incluso in JUCE / bundled with JUCE), licenza MIT / MIT license.
+  VST is a registered trademark of Steinberg Media Technologies GmbH.
